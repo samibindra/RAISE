@@ -43,7 +43,7 @@ export function createNetworkReadmeBrief(scanRootDisplay: string): ReadmeBrief {
       "",
       `Files under this corpus were ingested from: ${scanRootDisplay}`,
       "",
-      "Recommended layout (same idea as the bundled repo): **documents/** (PDF, Define-XML, specs), **macros/** (macro .sas), **programs/** (TLF and listing .sas). The indexer walks the whole tree.",
+      "Recommended layout (same idea as the bundled repo): **documents/** (PDFs, specs), **macros/** (macro .sas), **programs/** (TLF and listing .sas). The indexer walks the whole tree.",
       "",
       "Select Network share as the evidence source in the copilot after running npm run ingest:network.",
     ].join("\n"),

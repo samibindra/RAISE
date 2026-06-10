@@ -10,8 +10,11 @@ const readmeContent = readFileSync(resolve(process.cwd(), "README.md"), "utf8")
 const defineXmlPath = existsSync(resolve(process.cwd(), "docs/examples/documents/define.xml"))
   ? resolve(process.cwd(), "docs/examples/documents/define.xml")
   : resolve(process.cwd(), "docs/examples/define.xml")
-const defineXml = readFileSync(defineXmlPath, "utf8")
-const defineDatasetDocumentPath = relative(process.cwd(), defineXmlPath).replace(/\\/g, "/")
+const hasDefineXml = existsSync(defineXmlPath)
+const defineXml = hasDefineXml ? readFileSync(defineXmlPath, "utf8") : ""
+const defineDatasetDocumentPath = hasDefineXml
+  ? relative(process.cwd(), defineXmlPath).replace(/\\/g, "/")
+  : "corpus/dataset-metadata"
 
 function collectProgramSources(): { path: string; content: string }[] {
   const out: { path: string; content: string }[] = []
@@ -34,7 +37,22 @@ function collectProgramSources(): { path: string; content: string }[] {
 const programSources = collectProgramSources()
 
 describe("buildCorpus", () => {
-  it("combines the README, define.xml, and SAS examples into a deterministic corpus", () => {
+  it("builds without define XML when defineXml is empty", () => {
+    const corpus = buildCorpus({
+      defineXml: "",
+      defineDatasetDocumentPath: "corpus/dataset-metadata",
+      generatedAt: "2026-03-17T00:00:00.000Z",
+      programSources,
+      readmeContent,
+    })
+
+    expect(corpus.datasets).toEqual([])
+    expect(corpus.documents.filter((d) => d.sourceType === "dataset")).toHaveLength(0)
+    expect(corpus.documents.find((d) => d.id === "brief:product")).toBeTruthy()
+    expect(corpus.programs.length).toBeGreaterThan(0)
+  })
+
+  it.skipIf(!hasDefineXml)("combines the README, optional Define-XML file, and SAS examples into a deterministic corpus", () => {
     const corpus = buildCorpus({
       defineXml,
       defineDatasetDocumentPath,
@@ -62,7 +80,7 @@ describe("buildCorpus", () => {
     expect(adslDoc?.path).toBe(defineDatasetDocumentPath)
   })
 
-  it("uses a stable generatedAt value when the inputs do not change", () => {
+  it.skipIf(!hasDefineXml)("uses a stable generatedAt value when the inputs do not change", () => {
     const firstCorpus = buildCorpus({
       defineXml,
       defineDatasetDocumentPath,

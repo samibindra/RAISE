@@ -18,8 +18,9 @@ export type EvidenceCorpus = {
 }
 
 export type BuildCorpusInput = {
-  defineXml: string
-  /** Path stored on dataset metadata documents (matches Define-XML file location in the repo). */
+  /** Optional CDISC Define-XML markup; omit, `null`, or empty skips dataset metadata documents. */
+  defineXml?: string | null
+  /** Path label stored on dataset metadata documents when datasets exist (ingest uses `corpus/dataset-metadata` by default). */
   defineDatasetDocumentPath?: string
   embeddings?: Map<string, number[]>
   embeddingModel?: string | null
@@ -39,7 +40,7 @@ function deriveStableGeneratedAt({
   const orderedProgramSources = [...programSources].sort((left, right) => left.path.localeCompare(right.path))
 
   hash.update(readmeContent)
-  hash.update(defineXml)
+  hash.update(defineXml ?? "")
 
   for (const source of orderedProgramSources) {
     hash.update(source.path)
@@ -54,12 +55,12 @@ function deriveStableGeneratedAt({
   return new Date(Number(baseTimestamp + offset)).toISOString()
 }
 
-function buildDatasetDocuments(datasets: DefineDataset[]): EvidenceDocument[] {
+function buildDatasetDocuments(datasets: DefineDataset[], datasetDocumentPath: string): EvidenceDocument[] {
   return datasets.map((dataset) => ({
     id: `dataset:${dataset.name}`,
     title: `${dataset.name} dataset metadata`,
     sourceType: "dataset",
-    path: "docs/examples/define.xml",
+    path: datasetDocumentPath,
     summary: [dataset.label, dataset.structure].filter(Boolean).join(". "),
     keywords: [
       dataset.name.toLowerCase(),
@@ -176,8 +177,8 @@ function buildBriefDocument(brief: ReadmeBrief): EvidenceDocument {
 }
 
 export function buildCorpus({
-  defineXml,
-  defineDatasetDocumentPath = "docs/examples/define.xml",
+  defineXml = "",
+  defineDatasetDocumentPath = "corpus/dataset-metadata",
   embeddings,
   embeddingModel = null,
   embeddingDimensions = null,
@@ -188,7 +189,8 @@ export function buildCorpus({
 }: BuildCorpusInput): EvidenceCorpus {
   const orderedProgramSources = [...programSources].sort((left, right) => left.path.localeCompare(right.path))
   const brief = parseReadme(readmeContent)
-  const datasets = parseDefineXml(defineXml)
+  const defineMarkup = typeof defineXml === "string" ? defineXml.trim() : ""
+  const datasets = defineMarkup ? parseDefineXml(defineMarkup) : []
   const programs = parseSasPrograms(orderedProgramSources)
   const documents = [
     buildBriefDocument(brief),
@@ -207,7 +209,7 @@ export function buildCorpus({
     generatedAt:
       generatedAt ??
       deriveStableGeneratedAt({
-        defineXml,
+        defineXml: defineMarkup,
         programSources: orderedProgramSources,
         readmeContent,
       }),

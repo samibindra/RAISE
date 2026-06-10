@@ -4,7 +4,7 @@
 
 **Goal:** Build a hackathon-ready Next.js MVP that turns a regulatory question into a grounded, evidence-backed response plan by interpreting the request, retrieving the most relevant example assets in this repository, and generating a traceable draft that a human can review and refine.
 
-**Architecture:** Keep the app as a single server-first Next.js application. Ingest `README.md`, `docs/examples/define.xml`, and the SAS example programs into a local typed knowledge base at build time. Run a three-stage copilot pipeline on the server: request interpretation -> hybrid evidence retrieval -> grounded response-plan generation. Present each stage side by side in the UI so users can see the interpretation, the evidence, and the generated plan before trusting it.
+**Architecture:** Keep the app as a single server-first Next.js application. Ingest `README.md`, SAS example programs (and macros), and packaged PDFs into a local typed knowledge base at build time (`npm run ingest`). Optional CDISC Define-XML parsing remains in code for future use but is not part of the default ingest path. Run a three-stage copilot pipeline on the server: request interpretation -> hybrid evidence retrieval -> grounded response-plan generation. Present each stage side by side in the UI so users can see the interpretation, the evidence, and the generated plan before trusting it.
 
 **Tech Stack:** Next.js App Router, React 19, TypeScript, shadcn UI, Tailwind CSS, Zod, OpenAI SDK against Bayer myGenAssist v2, `fast-xml-parser`, `minisearch`, Vitest, Testing Library, `tsx`
 
@@ -21,7 +21,7 @@ That direction is supported by all three evidence sources:
 
 - `README.md` defines the product as an interpreter + knowledge search + response draft builder.
 - `docs/examples/programs/*.sas` show the actual output families the tool needs to reason about: AE summary tables, SOC/PT tables, AESI follow-ups, EAIR tables, subject-level liver/INR plots, BMD subgroup figures, and derived datasets for narratives.
-- `docs/examples/define.xml` provides machine-readable ADaM metadata, dataset structures, variable definitions, methods, and linked transport references that can ground recommendations for datasets, variables, and likely derivations.
+- Dataset-level grounding comes from SAS/PDF evidence and interpretation hints; optional Define-XML can be reintroduced later via `parse-define-xml` if product scope expands.
 
 ## External References
 
@@ -84,7 +84,7 @@ At the end of execution, the repository should contain a demoable regulatory-res
 - Create: `tests/server/knowledge/parse-define-xml.test.ts`
 - Create: `tests/server/knowledge/parse-sas-programs.test.ts`
 
-- [ ] Write the failing tests for `define.xml` parsing so the build emits typed metadata for at least `ADSL`, `ADAE`, `ADCM`, `ADLB`, `ADTTE`, and `ADVS`.
+- [ ] Optional: wire Define-XML back into ingest if machine-readable ADaM metadata from XML is required again (`parse-define-xml` + corpus `dataset:*` documents).
 - [ ] Run the parser tests and confirm they fail because the ingestion code does not exist yet.
 - [ ] Implement `parse-define-xml.ts` to extract dataset descriptions, structure/class metadata, transport leaf references, and selected variable metadata needed for grounding.
 - [ ] Write the failing tests for SAS program parsing so the build emits 10 typed records with program purpose, datasets used, and output family tags.

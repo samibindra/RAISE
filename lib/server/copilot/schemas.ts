@@ -23,6 +23,8 @@ export const evidenceSourceTypeSchema = z.enum([
   "fda-request",
   "ads-spec",
   "case-data",
+  /** PDF / document chunks from `docs/examples/**` repository ingest (not the Samba share). */
+  "repository-doc",
   "network-file",
 ])
 

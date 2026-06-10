@@ -76,6 +76,8 @@ function buildRetrievalReason(document: EvidenceDocument, datasetOverlap: string
     reasons.push("Provides dataset specification details")
   } else if (document.sourceType === "case-data") {
     reasons.push("Provides subject-level case data")
+  } else if (document.sourceType === "repository-doc") {
+    reasons.push("Provides packaged PDF / document context from the repository corpus")
   } else if (document.sourceType === "network-file") {
     reasons.push("Matched content from the mapped network share")
   } else {
@@ -135,7 +137,8 @@ export async function retrieveEvidence({
   const { corpus, index } = getKnowledgeBase(evidencePool)
   const queryTerms = buildQueryTerms({ interpretation, question })
   const isWeakInterpretation = interpretation.requestType === "unknown" || interpretation.confidence === "low"
-  const networkFileCount = corpus.documents.filter((d) => d.sourceType === "network-file").length
+  const networkFileCount =
+    evidencePool === "network" ? corpus.documents.filter((d) => d.sourceType === "network-file").length : 0
   const suppressNetworkBrief = evidencePool === "network" && networkFileCount > 0
 
   // 1. Keyword search: rank by MiniSearch score
@@ -239,6 +242,10 @@ export async function retrieveEvidence({
 
     if (document.sourceType === "brief") {
       score += interpretation.requestType === "unknown" ? 8 / 100 : 1 / 100
+    }
+
+    if (document.sourceType === "repository-doc" && evidencePool === "repository") {
+      score += 3 / 100
     }
 
     if (document.sourceType === "network-file" && evidencePool === "network") {

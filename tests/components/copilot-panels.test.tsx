@@ -61,7 +61,16 @@ describe("copilot panels", () => {
     render(
       <div>
         <InterpretationPanel interpretation={interpretation} pending={false} />
-        <EvidencePanel evidence={evidence} pending={false} />
+        <EvidencePanel
+          evidence={evidence}
+          pending={false}
+          retrievalMetadata={{
+            method: "hybrid",
+            documentCount: 1,
+            topSimilarity: 0.87,
+            evidencePool: "repository",
+          }}
+        />
         <ResponsePlanPanel
           pending={false}
           result={{
@@ -115,10 +124,12 @@ describe("copilot panels", () => {
     )
 
     expect(screen.getByText("Close liver observation review")).toBeInTheDocument()
-    expect(screen.getByText("docs/examples/programs/f_10_2_8_2_adlb_over.sas")).toBeInTheDocument()
+    expect(
+      screen.getAllByText("docs/examples/programs/f_10_2_8_2_adlb_over.sas").length,
+    ).toBeGreaterThanOrEqual(1)
     expect(screen.getByText("Create a grounded starter plan for a liver follow-up request.")).toBeInTheDocument()
     expect(screen.getByText("This output is an internal response plan, not final authority-facing wording.")).toBeInTheDocument()
     expect(screen.getByText(/medium confidence \(68\/100\)/i)).toBeInTheDocument()
-    expect(screen.getByText("87% semantic")).toBeInTheDocument()
+    expect(screen.getAllByText("87%").length).toBeGreaterThanOrEqual(1)
   })
 })

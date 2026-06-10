@@ -14,7 +14,10 @@ import {
 
 import { Badge } from "@/components/ui/badge"
 import { getCorpusStats, type CorpusStats } from "@/app/actions/get-corpus-stats"
-import { NETWORK_CORPUS_REBUILT_EVENT } from "@/lib/copilot/network-corpus-events"
+import {
+  NETWORK_CORPUS_REBUILT_EVENT,
+  REPOSITORY_CORPUS_REBUILT_EVENT,
+} from "@/lib/copilot/network-corpus-events"
 import type { EvidencePool } from "@/lib/server/copilot/schemas"
 
 const sourceTypeLabels: Record<string, { label: string; icon: typeof Database }> = {
@@ -27,7 +30,8 @@ const sourceTypeLabels: Record<string, { label: string; icon: typeof Database }>
   "fda-request": { label: "FDA Requests", icon: ScrollText },
   brief: { label: "Study Brief", icon: Layers },
   "case-data": { label: "Case Data", icon: FileText },
-  "network-file": { label: "Network files", icon: Server },
+  "repository-doc": { label: "Packaged PDFs (repository)", icon: FileText },
+  "network-file": { label: "Network share files", icon: Server },
 }
 
 type BucketKey = "total" | "analysis" | "sas"
@@ -90,11 +94,15 @@ export function KnowledgeBaseStats() {
   }, [pool, load])
 
   useEffect(() => {
-    function onNetworkRebuilt() {
+    function onCorpusRebuilt() {
       load(pool)
     }
-    window.addEventListener(NETWORK_CORPUS_REBUILT_EVENT, onNetworkRebuilt)
-    return () => window.removeEventListener(NETWORK_CORPUS_REBUILT_EVENT, onNetworkRebuilt)
+    window.addEventListener(NETWORK_CORPUS_REBUILT_EVENT, onCorpusRebuilt)
+    window.addEventListener(REPOSITORY_CORPUS_REBUILT_EVENT, onCorpusRebuilt)
+    return () => {
+      window.removeEventListener(NETWORK_CORPUS_REBUILT_EVENT, onCorpusRebuilt)
+      window.removeEventListener(REPOSITORY_CORPUS_REBUILT_EVENT, onCorpusRebuilt)
+    }
   }, [pool, load])
 
   function toggleBucket(key: BucketKey) {
@@ -112,12 +120,13 @@ export function KnowledgeBaseStats() {
   }
 
   const sortedTypes = Object.entries(stats.documentsByType).sort(([, a], [, b]) => b - a)
-  const networkFileCount = stats.documentsByType["network-file"] ?? 0
+  const networkFileCount =
+    pool === "network" ? (stats.documentsByType["network-file"] ?? 0) : 0
   const isPlaceholderNetwork =
     pool === "network" && networkFileCount === 0 && stats.totalDocuments <= 1
 
   const analysisLabel =
-    pool === "repository" ? "Analysis data set (define.xml)" : "Analysis data set (.sas7bdat / .xpt)"
+    pool === "repository" ? "Analysis data set (repository metadata)" : "Analysis data set (.sas7bdat / .xpt)"
 
   return (
     <section className="border-b border-border bg-muted/30">
@@ -191,9 +200,17 @@ export function KnowledgeBaseStats() {
           </div>
         ) : null}
 
+        <p className="mt-2 max-w-3xl text-[0.6875rem] leading-relaxed text-muted-foreground">
+          Counts match the active JSON corpus file below.{" "}
+          <span className="font-medium text-foreground/90">Indexed evidence rows</span> includes every retrievable
+          chunk (large PDFs split into many rows).{" "}
+          <span className="font-medium text-foreground/90">Unique source paths</span> is closer to the number of files
+          referenced.
+        </p>
+
         <div className="mt-4 grid min-h-0 items-stretch gap-4 lg:grid-cols-3">
           <KnowledgeBucket
-            label="Total documents"
+            label="Indexed evidence rows"
             value={stats.totalDocuments}
             open={openBucket === "total"}
             onToggle={() => toggleBucket("total")}
@@ -224,7 +241,7 @@ export function KnowledgeBaseStats() {
               <p className="text-[0.75rem] text-muted-foreground">
                 {pool === "network"
                   ? "No .sas7bdat or .xpt in this index. Re-run network ingest on a folder that contains transport files."
-                  : "No datasets in define.xml for this corpus."}
+                  : "No dataset metadata rows in this repository corpus."}
               </p>
             ) : (
               <ul className="space-y-2.5 text-[0.65rem] leading-snug">
@@ -267,10 +284,22 @@ export function KnowledgeBaseStats() {
           </KnowledgeBucket>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <MiniStat label="Unique source paths" value={stats.distinctSourcePaths} />
           <MiniStat label="With embeddings" value={stats.documentsWithEmbeddings} />
-          <MiniStat label="Generated" valueLabel={new Date(stats.generatedAt).toLocaleString()} />
+          <MiniStat label="Corpus generatedAt" valueLabel={new Date(stats.generatedAt).toLocaleString()} />
+          <MiniStat
+            label="Corpus file updated"
+            valueLabel={
+              stats.corpusFileModifiedAt
+                ? new Date(stats.corpusFileModifiedAt).toLocaleString()
+                : "—"
+            }
+          />
         </div>
+        <p className="mt-2 font-mono text-[0.625rem] leading-snug text-muted-foreground">
+          {stats.corpusJsonRelativePath}
+        </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {sortedTypes.map(([type, count]) => {

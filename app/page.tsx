@@ -6,6 +6,7 @@ import { CopilotWorkbench, type CopilotWorkbenchHandle } from "@/components/copi
 import { KnowledgeBaseStats } from "@/components/copilot/knowledge-base-stats"
 import { QueryHistorySidebar } from "@/components/copilot/query-history-sidebar"
 import { PipelineExplainer } from "@/components/pipeline-explainer"
+import { RaiseLogoMark } from "@/components/raise-logo-mark"
 import { ShaderHero } from "@/components/shader-hero"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { useQueryHistory } from "@/lib/copilot/query-history"
@@ -41,8 +42,14 @@ export default function Home() {
           onClearAll={history.clearAll}
         />
         <SidebarInset>
-          <div className="flex h-10 shrink-0 items-center px-3">
+          <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border/60 bg-background/95 px-2 backdrop-blur-sm sm:gap-3 sm:px-3">
             <SidebarTrigger />
+            <div className="ml-auto flex min-w-0 items-center gap-2 border-l border-border/60 pl-2 sm:pl-3">
+              <RaiseLogoMark size={34} className="ring-border/60" />
+              <span className="hidden truncate font-heading text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground sm:inline">
+                RAISE
+              </span>
+            </div>
           </div>
           <PipelineExplainer />
           <KnowledgeBaseStats />

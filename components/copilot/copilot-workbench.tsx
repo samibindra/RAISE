@@ -15,7 +15,7 @@ import { VerboseProvider, VerboseToggle } from "@/components/copilot/verbose-con
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { demoPrompts } from "@/lib/copilot/demo-prompts"
-import { dispatchNetworkCorpusRebuilt } from "@/lib/copilot/network-corpus-events"
+import { dispatchNetworkCorpusRebuilt, dispatchRepositoryCorpusRebuilt } from "@/lib/copilot/network-corpus-events"
 import { getMgaToken } from "@/lib/copilot/mga-token"
 import type { HistoryEntry, NewHistoryEntry } from "@/lib/copilot/query-history"
 import type { DetectedQuestion } from "@/lib/copilot/question-detection"
@@ -270,6 +270,7 @@ export const CopilotWorkbench = forwardRef<CopilotWorkbenchHandle, CopilotWorkbe
         documentCount: data.documentCount ?? 0,
         embeddingCount: data.embeddingCount ?? 0,
       })
+      dispatchRepositoryCorpusRebuilt()
     } catch (error) {
       console.error("Corpus rebuild failed:", error)
     } finally {

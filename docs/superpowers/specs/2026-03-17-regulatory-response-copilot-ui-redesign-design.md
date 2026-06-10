@@ -117,7 +117,7 @@ Contents:
 - a compact trust strip with exactly three items:
 	- Grounded in repo evidence
 	- Server-side reasoning
-	- Corpus scope: README + Define-XML + 10 SAS examples
+	- Corpus scope: README + SAS/macros + PDFs (demo examples)
 
 The header should establish institutional trust immediately. It should be functional, not promotional.
 

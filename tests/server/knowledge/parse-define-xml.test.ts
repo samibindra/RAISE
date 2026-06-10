@@ -1,44 +1,42 @@
-import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
-
 import { describe, expect, it } from "vitest"
 
 import { parseDefineXml } from "@/lib/server/knowledge/parse-define-xml"
 
-const defineXml = readFileSync(resolve(process.cwd(), "docs/examples/define.xml"), "utf8")
+/** Minimal ODM fragment so tests do not depend on `docs/examples/define.xml`. */
+const MINIMAL_DEFINE = `<?xml version="1.0" encoding="UTF-8"?>
+<ODM>
+  <Study OID="S">
+    <MetaDataVersion OID="MDV">
+      <ItemGroupDef OID="IG.ADSL" Name="ADSL" Purpose="Analysis">
+        <Description><TranslatedText>Subject-Level Analysis Dataset</TranslatedText></Description>
+        <Structure>One record per subject</Structure>
+        <Class>SUBJECT</Class>
+        <ItemRef ItemOID="ID.USUBJID"/>
+        <leaf href="adsl.xpt"/>
+      </ItemGroupDef>
+      <ItemDef OID="ID.USUBJID" Name="USUBJID">
+        <Description><TranslatedText>Subject Identifier</TranslatedText></Description>
+      </ItemDef>
+    </MetaDataVersion>
+  </Study>
+</ODM>`
 
 describe("parseDefineXml", () => {
-  it("extracts the targeted ADaM datasets used by the MVP", () => {
-    const datasets = parseDefineXml(defineXml)
-    const datasetNames = datasets.map((dataset) => dataset.name)
-
-    expect(datasetNames).toEqual(
-      expect.arrayContaining(["ADSL", "ADAE", "ADCM", "ADLB", "ADTTE", "ADVS"]),
-    )
+  it("extracts ADaM analysis datasets from Define-XML markup", () => {
+    const datasets = parseDefineXml(MINIMAL_DEFINE)
+    const datasetNames = datasets.map((d) => d.name)
+    expect(datasetNames).toContain("ADSL")
   })
 
-  it("captures dataset descriptions, leaf references, and representative variables", () => {
-    const datasets = parseDefineXml(defineXml)
-    const adae = datasets.find((dataset) => dataset.name === "ADAE")
-    const adlb = datasets.find((dataset) => dataset.name === "ADLB")
-
-    expect(adae).toMatchObject({
-      name: "ADAE",
-      label: "Adverse Events Analysis Dataset",
-      structure: "One record per subject per each AE recorded in SDTM AE domain",
-      leaf: "adae.xpt",
+  it("captures dataset descriptions, leaf references, and variables", () => {
+    const datasets = parseDefineXml(MINIMAL_DEFINE)
+    const adsl = datasets.find((d) => d.name === "ADSL")
+    expect(adsl).toMatchObject({
+      name: "ADSL",
+      label: "Subject-Level Analysis Dataset",
+      structure: "One record per subject",
+      leaf: "adsl.xpt",
     })
-    expect(adae?.variables.map((variable) => variable.name)).toEqual(
-      expect.arrayContaining(["AEDECOD", "AEBODSYS", "TRTEMFL", "TRT01AN", "USUBJID"]),
-    )
-
-    expect(adlb).toMatchObject({
-      name: "ADLB",
-      label: "Laboratory Analysis Dataset",
-      leaf: "adlb.xpt",
-    })
-    expect(adlb?.variables.map((variable) => variable.name)).toEqual(
-      expect.arrayContaining(["PARAMCD", "AVAL", "ADT", "TRTEMFL", "USUBJID"]),
-    )
+    expect(adsl?.variables.map((v) => v.name)).toContain("USUBJID")
   })
 })

@@ -5,7 +5,6 @@ import { join } from "node:path"
 
 import MiniSearch from "minisearch"
 
-import corpusData from "@/data/copilot/evidence-corpus.json"
 import { buildPlaceholderNetworkCorpus } from "@/lib/server/knowledge/build-network-corpus"
 import {
   evidenceCorpusSchema,
@@ -14,21 +13,57 @@ import {
   type EvidencePool,
 } from "@/lib/server/copilot/schemas"
 
+const REPOSITORY_CORPUS_FILENAME = "evidence-corpus.json"
 const NETWORK_CORPUS_FILENAME = "evidence-corpus.network.json"
 
 let repositoryCorpus: EvidenceCorpus | null = null
 let repositoryIndex: MiniSearch<EvidenceDocument> | null = null
+/** `evidence-corpus.json` mtime in ms; 0 before first load. */
+let repositoryCorpusMtime = 0
 
 let networkCorpus: EvidenceCorpus | null = null
 let networkIndex: MiniSearch<EvidenceDocument> | null = null
 /** File mtime in ms, or -1 when using in-memory placeholder (missing JSON). */
 let networkCorpusMtime = 0
 
-function loadRepositoryCorpus(): EvidenceCorpus {
-  if (!repositoryCorpus) {
-    repositoryCorpus = evidenceCorpusSchema.parse(corpusData)
+/** Absolute path to the repository corpus JSON (override with `EVIDENCE_REPOSITORY_CORPUS_PATH`). */
+export function repositoryEvidenceCorpusJsonPath(): string {
+  const override = process.env.EVIDENCE_REPOSITORY_CORPUS_PATH?.trim()
+  if (override) return override
+  return join(process.cwd(), "data", "copilot", REPOSITORY_CORPUS_FILENAME)
+}
+
+/** Absolute path to the network corpus JSON (same rules as runtime load). */
+export function networkEvidenceCorpusJsonPath(): string {
+  const override = process.env.EVIDENCE_NETWORK_CORPUS_PATH?.trim()
+  if (override) return override
+  return join(process.cwd(), "data", "copilot", NETWORK_CORPUS_FILENAME)
+}
+
+function loadRepositoryCorpusFromDisk(): EvidenceCorpus {
+  const path = repositoryEvidenceCorpusJsonPath()
+
+  if (!existsSync(path)) {
+    throw new Error(
+      `[knowledge-base] Repository corpus file missing: ${path}\n` + "Run `npm run ingest` to generate evidence-corpus.json.",
+    )
   }
+
+  const mtime = statSync(path).mtimeMs
+
+  if (repositoryCorpus && mtime === repositoryCorpusMtime) {
+    return repositoryCorpus
+  }
+
+  const raw = JSON.parse(readFileSync(path, "utf8"))
+  repositoryCorpus = evidenceCorpusSchema.parse(raw)
+  repositoryCorpusMtime = mtime
+  repositoryIndex = null
   return repositoryCorpus
+}
+
+function loadRepositoryCorpus(): EvidenceCorpus {
+  return loadRepositoryCorpusFromDisk()
 }
 
 function buildMiniSearchIndex(corpus: EvidenceCorpus): MiniSearch<EvidenceDocument> {
@@ -55,14 +90,8 @@ function getRepositoryIndex(): MiniSearch<EvidenceDocument> {
   return repositoryIndex
 }
 
-function networkCorpusPath(): string {
-  const override = process.env.EVIDENCE_NETWORK_CORPUS_PATH?.trim()
-  if (override) return override
-  return join(process.cwd(), "data", "copilot", NETWORK_CORPUS_FILENAME)
-}
-
 function loadNetworkCorpusFromDisk(): EvidenceCorpus {
-  const path = networkCorpusPath()
+  const path = networkEvidenceCorpusJsonPath()
 
   if (!existsSync(path)) {
     if (networkCorpus && networkCorpusMtime === -1) {
@@ -117,6 +146,7 @@ export function getKnowledgeBase(evidencePool: EvidencePool = "repository") {
 export function clearKnowledgeBaseCache(): void {
   repositoryCorpus = null
   repositoryIndex = null
+  repositoryCorpusMtime = 0
   networkCorpus = null
   networkIndex = null
   networkCorpusMtime = 0

@@ -27,7 +27,7 @@ It does **not** replace human review or final authority-facing wording. Treat ou
 | 3 | Open **http://localhost:3000**. |
 | 4 | Expand **Settings**, paste your **MGA** bearer token (stored in the browser for the session). Without it, the app uses fallbacks; full LLM interpretation/plan quality and embeddings need a valid token. |
 
-**Repository index:** after changing README, Define-XML, PDFs under **`docs/examples/documents/`**, or SAS under **`docs/examples/programs/`** and **`docs/examples/macros/`**, run `npm run ingest` (or **Rebuild repo index** in the UI when available).
+**Repository index:** after changing README, PDFs under **`docs/examples/documents/`**, or SAS under **`docs/examples/programs/`** and **`docs/examples/macros/`**, run `npm run ingest` (or **Rebuild repo index** in the UI when available).
 
 ---
 
@@ -72,7 +72,7 @@ Use **Export PDF** (or other export controls shown in your build) when you need 
 
 ### 4.1 What gets indexed
 
-From the scan root, the indexer walks the tree and picks up **`.sas`, `.txt`, `.pdf`, `.sas7bdat`, `.xpt`** (other extensions are skipped). A **Samba-style layout** works well: **`documents/`** (PDFs, Define-XML, specs), **`macros/`** (macro `.sas`), **`programs/`** (TLF and listing `.sas`) — the same structure as **`docs/examples`** in the bundled repo. Large files and noisy directories (e.g. `node_modules`, `.git`) are skipped.
+From the scan root, the indexer walks the tree and picks up **`.sas`, `.txt`, `.pdf`, `.sas7bdat`, `.xpt`** (other extensions are skipped). A **Samba-style layout** works well: **`documents/`** (PDFs, specs), **`macros/`** (macro `.sas`), **`programs/`** (TLF and listing `.sas`) — the same structure as **`docs/examples`** in the bundled repo. Large files and noisy directories (e.g. `node_modules`, `.git`) are skipped.
 
 ### 4.2 Build or refresh the network JSON
 

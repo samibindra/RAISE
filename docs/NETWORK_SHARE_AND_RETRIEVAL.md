@@ -21,7 +21,7 @@ This document records the **Samba / network-share corpus** feature, **retrieval 
 
 ## Executive summary
 
-- **Repository (demo)** continues to use the bundled `data/copilot/evidence-corpus.json` built from README, `define.xml`, SAS examples, and packaged PDFs (`npm run ingest`).
+- **Repository (demo)** continues to use the bundled `data/copilot/evidence-corpus.json` built from README, SAS examples, macros, and packaged PDFs (`npm run ingest`).
 - **Network share (Samba index)** scans a **mapped UNC folder** (or any path Node can read), chunks text/PDFs into evidence documents, optionally embeds them with **MGA_TOKEN**, and writes **`data/copilot/evidence-corpus.network.json`** (`npm run ingest:network`).
 - The UI **Knowledge retrieval** card lets users pick **which corpus** powers the **Evidence** tab and **how** keyword vs vector scores are combined.
 - **Interpretation** and **plan-generation prompts** still use the **repository** catalog so request typing stays aligned with demo SAS families; only **evidence retrieval** switches to the network JSON when that option is selected.
@@ -30,14 +30,14 @@ This document records the **Samba / network-share corpus** feature, **retrieval 
 
 ## Knowledge retrieval: evidence source (two options)
 
-### Option 1: Repository (demo SAS, define.xml, PDFs)
+### Option 1: Repository (demo SAS, README, PDFs)
 
 | Aspect | Detail |
 |--------|--------|
 | **What it is** | The original hackathon corpus shipped with the repo. |
-| **Data** | `README.md`, `docs/examples/define.xml`, `docs/examples/programs/*.sas`, configured PDFs under `docs/examples/`. |
+| **Data** | `README.md`, `docs/examples/programs/*.sas`, `docs/examples/macros/*.sas`, PDFs under `docs/examples/documents/` and any extra paths in the PDF ingest config. |
 | **Built by** | `npm run ingest` → `scripts/build-knowledge-base.ts` → `data/copilot/evidence-corpus.json`. |
-| **Runtime** | Loaded via static import in `lib/server/copilot/knowledge-base.ts` (in-memory cache + MiniSearch index). |
+| **Runtime** | Read from `data/copilot/evidence-corpus.json` on disk in `lib/server/copilot/knowledge-base.ts` (mtime-aware cache + MiniSearch index). |
 | **Best for** | Demos, CI, laptops without corporate shares, predictable “known” programs and metadata. |
 
 ### Option 2: Network share (Samba index)

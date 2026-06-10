@@ -23,7 +23,7 @@ export function inferPdfFileConfig(relativePosixPath: string): PdfFileConfig {
   const file = relativePosixPath.split("/").pop() ?? relativePosixPath
   const lower = file.toLowerCase()
   const label = file.replace(/\.pdf$/i, "")
-  let sourceType: EvidenceSourceType = "network-file"
+  let sourceType: EvidenceSourceType = "repository-doc"
   if (lower.includes("statistical") && lower.includes("analysis")) sourceType = "sap-section"
   else if (lower.includes("tlf")) sourceType = "tlf-spec"
   else if (lower.includes("ads") && lower.includes("spec")) sourceType = "ads-spec"

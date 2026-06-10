@@ -42,10 +42,11 @@ function isDatasetDerivationProgramPath(path: string): boolean {
   return /^d[._-]/i.test(base)
 }
 
-/** Paths eligible for "candidate dataset" rows: transports, Define-XML, or derivation SAS only. */
+/** Paths eligible for "candidate dataset" rows: transports, dataset-metadata evidence, or derivation SAS only. */
 function isEligibleDatasetCandidatePath(path: string): boolean {
   const p = path.replace(/\\/g, "/")
   if (/\.(sas7bdat|xpt)$/i.test(p)) return true
+  if (/dataset-metadata$/i.test(p)) return true
   if (/define\.xml$/i.test(p)) return true
   if (/\.sas$/i.test(p)) return isDatasetDerivationProgramPath(p)
   return false

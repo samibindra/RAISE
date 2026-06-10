@@ -225,7 +225,7 @@ export function ResponsePlanPanel({ pending, result }: ResponsePlanPanelProps) {
             <div className="rounded-lg border border-border/70 bg-card p-3">
               <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
                 Analysis datasets
-                <HelpIcon tooltip="Lists ADaM-style datasets for this run: (1) names from .sas7bdat/.xpt paths in hits, (2) dataset tags on retrieved documents (programs, Define-XML slices, PDF chunks), and (3) if still empty, dataset hints from interpretation. The demo corpus often has no transport binaries — tags still show ADSL, ADAE, etc." />
+                <HelpIcon tooltip="Lists ADaM-style datasets for this run: (1) names from .sas7bdat/.xpt paths in hits, (2) dataset tags on retrieved documents (programs, dataset-metadata slices, PDF chunks), and (3) if still empty, dataset hints from interpretation. The demo corpus often has no transport binaries — tags still show ADSL, ADAE, etc." />
               </p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-[#10384F]">{analysisDatasetRows.length}</p>
               <div className="mt-2 max-h-36 space-y-2 overflow-auto rounded border border-border/40 bg-muted/30 p-2 text-[0.65rem] leading-snug">

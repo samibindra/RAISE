@@ -140,7 +140,11 @@ export function BatchResultsView({
                       <ResponsePlanPanel pending={false} result={item.result} />
                     </TabsContent>
                     <TabsContent value="evidence" className="results-tab-content">
-                      <EvidencePanel evidence={item.result.evidence} pending={false} />
+                      <EvidencePanel
+                        evidence={item.result.evidence}
+                        pending={false}
+                        retrievalMetadata={item.result.retrievalMetadata}
+                      />
                     </TabsContent>
                   </Tabs>
                 </div>

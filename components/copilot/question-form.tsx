@@ -353,7 +353,7 @@ export function QuestionForm({
               }}
               className="focus-ring w-full rounded-lg border border-border/70 bg-white px-3 py-2 text-[0.8125rem] text-foreground outline-none transition-colors focus:border-[#00BCFF]/50"
             >
-              <option value="repository">Repository (demo SAS, define.xml, PDFs)</option>
+              <option value="repository">Repository (demo SAS, README, PDFs)</option>
               <option value="network">Network share (Samba index)</option>
             </select>
           </label>

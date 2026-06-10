@@ -103,13 +103,13 @@ describe("mergeResponsePlanWithEvidence rankedCodeAssets", () => {
 })
 
 describe("buildCandidateDatasetPaths", () => {
-  it("links datasets to Define-XML metadata paths via document.datasetNames", () => {
+  it("links datasets to dataset-metadata paths via document.datasetNames", () => {
     const datasetDoc: EvidenceHit["document"] = {
       id: "dataset:ADSL",
       title: "ADSL dataset metadata",
       sourceType: "dataset",
-      path: "docs/examples/define.xml",
-      summary: "ADSL metadata from Define-XML.",
+      path: "corpus/dataset-metadata",
+      summary: "ADSL metadata from corpus.",
       keywords: ["adsl"],
       datasetNames: ["ADSL"],
       outputFamilies: [],
@@ -128,10 +128,10 @@ describe("buildCandidateDatasetPaths", () => {
       },
     ]
     const rows = buildCandidateDatasetPaths(["ADSL"], hits)
-    expect(rows.some((r) => r.dataset === "ADSL" && r.path.endsWith("define.xml"))).toBe(true)
+    expect(rows.some((r) => r.dataset === "ADSL" && r.path.endsWith("dataset-metadata"))).toBe(true)
   })
 
-  it("lists only derivation SAS (d_* / d-*) plus transports and define.xml — not t_/f_ programs", () => {
+  it("lists only derivation SAS (d_* / d-*) plus transports and dataset-metadata — not t_/f_ programs", () => {
     const mk = (id: string, path: string, datasetNames: string[]): EvidenceHit => ({
       document: {
         id,

@@ -28,7 +28,7 @@ describe("header", () => {
         <div className="flex flex-wrap items-center gap-4">
           <span className="trust-item">Grounded in repo evidence</span>
           <span className="trust-item">Server-side reasoning</span>
-          <span className="trust-item">Corpus: README + Define-XML + programs/ and macros/</span>
+          <span className="trust-item">Corpus: README + programs/ and macros/ + documents/</span>
         </div>
       </header>,
     )
@@ -48,7 +48,7 @@ describe("header", () => {
     renderHeader()
     expect(screen.getByText("Grounded in repo evidence")).toBeInTheDocument()
     expect(screen.getByText("Server-side reasoning")).toBeInTheDocument()
-    expect(screen.getByText("Corpus: README + Define-XML + programs/ and macros/")).toBeInTheDocument()
+    expect(screen.getByText("Corpus: README + programs/ and macros/ + documents/")).toBeInTheDocument()
   })
 })
 

@@ -301,8 +301,8 @@ npm run ingest
 This generates `data/copilot/evidence-corpus.json` from:
 
 - `README.md`
-- `docs/examples/define.xml`
-- `docs/examples/programs/*.sas`
+- `docs/examples/programs/*.sas` and `docs/examples/macros/*.sas`
+- PDFs under `docs/examples/documents/` and any extra paths in the PDF ingest config
 
 Run it again whenever those source materials change.
 
@@ -352,7 +352,7 @@ npm run build
 This repository now contains a hackathon-ready **RAISE** planning copilot (**Regulatory AI for Structured Execution**) that:
 
 - interprets a narrow, credible set of regulatory asks
-- grounds retrieval in the repo brief, `define.xml`, and curated SAS examples
+- grounds retrieval in the repo brief, curated SAS examples, and packaged PDFs
 - generates a traceable internal response plan instead of final authority-facing wording
 - keeps weak evidence visible through warnings, open questions, and evidence gaps
 

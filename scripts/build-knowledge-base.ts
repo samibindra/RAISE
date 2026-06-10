@@ -128,28 +128,13 @@ async function collectSasProgramSources(): Promise<Array<{ path: string; content
   return out.sort((a, b) => a.path.localeCompare(b.path))
 }
 
-function resolveDefineXmlPaths(): { absolute: string; datasetDocPath: string } {
-  const candidates = [
-    resolve(workspaceRoot, "docs/examples/documents/define.xml"),
-    resolve(workspaceRoot, "docs/examples/define.xml"),
-  ]
-  const absolute = candidates.find((p) => existsSync(p)) ?? candidates[1]
-  return {
-    absolute,
-    datasetDocPath: relative(workspaceRoot, absolute).replace(/\\/g, "/"),
-  }
-}
-
 async function main() {
-  const { absolute: defineXmlPathResolved, datasetDocPath: defineDatasetDocumentPath } = resolveDefineXmlPaths()
-
-  const [readmeContent, defineXml, programSources] = await Promise.all([
+  const [readmeContent, programSources] = await Promise.all([
     readFile(readmePath, "utf8"),
-    readFile(defineXmlPathResolved, "utf8"),
     collectSasProgramSources(),
   ])
 
-  console.log(`Define-XML: ${defineDatasetDocumentPath}`)
+  console.log("Dataset metadata: not ingested from Define-XML (README + SAS + PDFs only).")
   console.log(`SAS sources: ${programSources.length} files under programs/ and macros/`)
 
   console.log("Parsing PDF documents...")
@@ -157,8 +142,8 @@ async function main() {
   console.log(`Total PDF chunks: ${pdfChunks.length}`)
 
   const preliminaryCorpus = buildCorpus({
-    defineXml,
-    defineDatasetDocumentPath,
+    defineXml: "",
+    defineDatasetDocumentPath: "corpus/dataset-metadata",
     pdfChunks,
     programSources,
     readmeContent,
@@ -200,8 +185,8 @@ async function main() {
   }
 
   const corpus = buildCorpus({
-    defineXml,
-    defineDatasetDocumentPath,
+    defineXml: "",
+    defineDatasetDocumentPath: "corpus/dataset-metadata",
     embeddings,
     embeddingModel: embeddings ? embeddingModel : null,
     embeddingDimensions,

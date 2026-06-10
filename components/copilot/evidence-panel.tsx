@@ -18,7 +18,29 @@ type EvidencePanelProps = {
 const REPO_EVIDENCE_DISPLAY_LIMIT = 8
 const NETWORK_EVIDENCE_DISPLAY_LIMIT = 36
 
-function EvidenceRow({ hit, index }: { hit: EvidenceHit; index: number }) {
+function semanticSimilarityDisplayPercent(similarity: number): number {
+  const clamped = Math.max(0, Math.min(1, similarity))
+  return Math.round(clamped * 100)
+}
+
+function EvidenceRow({
+  hit,
+  index,
+  semanticEnabled,
+  topSimilarity,
+}: {
+  hit: EvidenceHit
+  index: number
+  semanticEnabled: boolean
+  topSimilarity: number | null
+}) {
+  const sim = hit.vectorSimilarity
+  const showSemantic = semanticEnabled && sim !== null && sim > 0
+  const cosinePct = showSemantic ? semanticSimilarityDisplayPercent(sim) : null
+  const top = topSimilarity && topSimilarity > 0 ? topSimilarity : null
+  const ofBestPct =
+    showSemantic && top !== null && sim !== null ? Math.round((sim / top) * 100) : null
+
   return (
     <div className="evidence-row group">
       {/* Left: rank indicator */}
@@ -59,19 +81,11 @@ function EvidenceRow({ hit, index }: { hit: EvidenceHit; index: number }) {
           </Badge>
         </div>
 
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1.5 flex items-start gap-2">
           <div className="text-sm leading-relaxed text-foreground/80">
             <FormattedText text={hit.retrievalReason} />
             <HelpIcon tooltip="The retrieval reason explains why this particular evidence item was ranked here - e.g. keyword overlap with your question, matching dataset names, or output family alignment." />
           </div>
-          {hit.vectorSimilarity !== null && hit.vectorSimilarity > 0 && (
-            <Badge
-              variant="outline"
-              className="shrink-0 rounded-md text-[0.625rem] font-mono tabular-nums border-blue-200 bg-blue-50 text-blue-700"
-            >
-              {Math.round(hit.vectorSimilarity * 100)}% semantic
-            </Badge>
-          )}
         </div>
 
         {/* Tags row */}
@@ -97,6 +111,29 @@ function EvidenceRow({ hit, index }: { hit: EvidenceHit; index: number }) {
             ))}
             <HelpIcon tooltip="Tags show which ADaM datasets this evidence uses and which output family it belongs to (e.g. ae-overall, soc-pt, eair). These help you understand the evidence's scope." />
           </div>
+        )}
+      </div>
+
+      {/* Semantic match (cosine similarity, 0–100%) */}
+      <div className="evidence-semantic w-[5.5rem] shrink-0 text-right">
+        {showSemantic && cosinePct !== null ? (
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-[0.8125rem] font-semibold tabular-nums text-foreground">{cosinePct}%</span>
+            {ofBestPct !== null && ofBestPct < 100 ? (
+              <span className="text-[0.625rem] tabular-nums text-muted-foreground">{ofBestPct}% of best</span>
+            ) : null}
+          </div>
+        ) : (
+          <span
+            className="text-[0.8125rem] tabular-nums text-muted-foreground"
+            title={
+              semanticEnabled
+                ? "No embedding for this chunk — semantic score unavailable."
+                : "Semantic scores need corpus embeddings (set MGA_TOKEN and run npm run ingest)."
+            }
+          >
+            —
+          </span>
         )}
       </div>
     </div>
@@ -157,6 +194,9 @@ export function EvidencePanel({ evidence, pending, retrievalMetadata }: Evidence
     )
   }
 
+  const semanticEnabled =
+    !!retrievalMetadata && retrievalMetadata.method !== "keyword-only"
+
   return (
     <div className="stagger-children space-y-0">
       {retrievalMetadata ? (
@@ -165,7 +205,7 @@ export function EvidencePanel({ evidence, pending, retrievalMetadata }: Evidence
           <span className="tabular-nums">{retrievalSummary(retrievalMetadata)}</span>
           {retrievalMetadata.topSimilarity !== null && retrievalMetadata.topSimilarity > 0 && (
             <span className="ml-2 text-muted-foreground">
-              · top semantic match {Math.round(retrievalMetadata.topSimilarity * 100)}%
+              · top semantic match {semanticSimilarityDisplayPercent(retrievalMetadata.topSimilarity)}%
             </span>
           )}
         </div>
@@ -175,15 +215,25 @@ export function EvidencePanel({ evidence, pending, retrievalMetadata }: Evidence
         <span className="w-8 text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
           #
         </span>
-        <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="min-w-0 flex-1 text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
           Source &middot; Relevance &middot; Tags
           <HelpIcon tooltip="Evidence items are ranked by relevance score. Each row shows a matched repo asset (SAS program, dataset, or brief), why it was retrieved, and its associated datasets and output families." />
+        </span>
+        <span className="w-[5.5rem] shrink-0 text-right text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
+          Semantic
+          <HelpIcon tooltip="Cosine similarity between your question and this evidence (0–100%), when the corpus has embeddings. Lower rows may show '% of best' versus the strongest semantic match in this result set." />
         </span>
       </div>
       <Separator />
 
       {visibleEvidence.map((hit, index) => (
-        <EvidenceRow key={hit.document.id} hit={hit} index={index} />
+        <EvidenceRow
+          key={hit.document.id}
+          hit={hit}
+          index={index}
+          semanticEnabled={semanticEnabled}
+          topSimilarity={retrievalMetadata?.topSimilarity ?? null}
+        />
       ))}
 
       {evidence.length > displayLimit && (
